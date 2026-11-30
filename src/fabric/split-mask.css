@@ -1,0 +1,10 @@
+/* SplitText wraps each revealed line, word or letter in a clipping box
+   (overflow: clip). Italic serif glyphs lean past that box, so without
+   room they get sliced. Pad the box and pull it back with negative
+   margins: the glyph gets room, the layout doesn't move. */
+.split-line-mask,
+.split-word-mask,
+.split-char-mask {
+  padding: 0.14em 0.2em 0.16em;
+  margin: -0.14em -0.2em -0.16em;
+}

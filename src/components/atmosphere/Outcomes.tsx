@@ -62,6 +62,7 @@ export default function Outcomes() {
             f.SplitText.create(item.querySelector("h3")!, {
               type: "words",
               mask: "words",
+              wordsClass: "split-word",
             }),
           );
           const bodies = items.map((item) =>
@@ -72,11 +73,12 @@ export default function Outcomes() {
           const heading = f.SplitText.create(q(".ov-heading")[0], {
             type: "words",
             mask: "words",
+            wordsClass: "split-word",
           });
           f.gsap.set(items, { autoAlpha: 0 });
           f.gsap.set(
             splits.map((s) => s.words),
-            { yPercent: 110 },
+            { yPercent: 125 },
           );
           f.gsap.set(
             bodies.map((s) => s.words),
@@ -86,7 +88,7 @@ export default function Outcomes() {
 
           // Heading arrives as the stage settles, before the scrub begins.
           f.gsap.from(heading.words, {
-            yPercent: 110,
+            yPercent: 125,
             stagger: 0.05,
             duration: duration.slow,
             ease: ease.out,
@@ -189,7 +191,7 @@ export default function Outcomes() {
               tl.to(
                 splits[i].words,
                 {
-                  yPercent: -110,
+                  yPercent: -125,
                   stagger: 0.005,
                   duration: 0.05,
                   ease: "power2.in",
