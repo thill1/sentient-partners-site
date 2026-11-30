@@ -183,10 +183,6 @@
 .ff-wordmark em {
   color: var(--f-gold);
 }
-.ff-wordmark .char-mask {
-  padding-bottom: 0.1em;
-  margin-bottom: -0.1em;
-}
 .ff-top {
   flex-shrink: 0;
   display: inline-flex;

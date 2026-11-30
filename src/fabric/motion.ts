@@ -2,6 +2,7 @@
  * Shared motion vocabulary for the page fabric. GSAP and Lenis load lazily
  * (after first paint) so they never compete with the hero for the main thread.
  */
+import "./split-mask.css";
 import type { gsap as GSAP } from "gsap";
 import type { ScrollTrigger as ST } from "gsap/ScrollTrigger";
 import type { SplitText as Split } from "gsap/SplitText";
@@ -92,11 +93,15 @@ export function revealText(
   return f.SplitText.create(el, {
     type,
     mask: type,
+    // Masks get a class so split-mask.css can pad them; without it italic
+    // glyphs that lean past their box are sliced off.
+    linesClass: "split-line",
+    wordsClass: "split-word",
     autoSplit: true,
     onSplit(self) {
       const targets = type === "lines" ? self.lines : self.words;
       return f.gsap.from(targets, {
-        yPercent: 112,
+        yPercent: 125,
         rotate: 1.5,
         duration: duration.slow,
         stagger: type === "lines" ? duration.stagger : 0.035,

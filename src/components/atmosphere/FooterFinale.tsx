@@ -19,9 +19,10 @@ export default function FooterFinale() {
         const split = f.SplitText.create(el.querySelector(".ff-wordmark"), {
           type: "chars",
           mask: "chars",
+          charsClass: "split-char",
         });
         f.gsap.from(split.chars, {
-          yPercent: 105,
+          yPercent: 125,
           stagger: 0.025,
           duration: 1.2,
           ease: ease.out,
