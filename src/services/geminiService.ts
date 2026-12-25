@@ -51,21 +51,6 @@ export const dispatchToast = (
   }
 };
 
-export const downloadAsFile = (filename: string, content: string) => {
-  const element = document.createElement("a");
-  const file = new Blob([content], { type: "text/plain" });
-  element.href = URL.createObjectURL(file);
-  element.download = filename;
-  document.body.appendChild(element);
-  element.click();
-  document.body.removeChild(element);
-};
-
-interface EmailResult {
-  success: boolean;
-  message: string;
-}
-
 export interface LeadSubmission {
   name: string;
   email: string;
@@ -177,94 +162,6 @@ export const submitLead = async (
   } finally {
     clearTimeout(timer);
   }
-};
-
-export const sendEmailData = async (
-  data: Record<string, unknown>,
-  subject: string,
-): Promise<EmailResult> => {
-  const targetEmail = "hello@sentientpartners.ai";
-  const endpoint = `https://formsubmit.co/ajax/${targetEmail}`;
-  const timestamp = new Date();
-  const uniqueSubject = `${subject} - ${timestamp.toLocaleString()}`;
-
-  try {
-    const response = await fetch(endpoint, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/json",
-      },
-      body: JSON.stringify({
-        _subject: uniqueSubject,
-        _template: "table",
-        _captcha: "false",
-        source: "Sentient AI Web Agent",
-        sent_at: timestamp.toLocaleString(),
-        ...data,
-      }),
-    });
-
-    const responseText = await response.text();
-
-    let responseData: { success?: string | boolean; message?: string } = {};
-    try {
-      responseData = JSON.parse(responseText);
-    } catch {
-      return { success: false, message: "Invalid response from email server." };
-    }
-
-    const isSuccess =
-      responseData.success === "true" || responseData.success === true;
-    const message = responseData.message || "";
-
-    if (response.ok && isSuccess) {
-      if (String(message).toLowerCase().includes("activate")) {
-        return {
-          success: true,
-          message: "Email sent. Activate FormSubmit once via email.",
-        };
-      }
-      return { success: true, message: "Email transmitted successfully." };
-    }
-
-    return {
-      success: false,
-      message: message || "Email server rejected the request.",
-    };
-  } catch {
-    return { success: false, message: "Network connection failed." };
-  }
-};
-
-export const sendTestEmail = async (): Promise<EmailResult> => {
-  const timestamp = new Date().toLocaleString();
-  return await sendEmailData(
-    {
-      Status: "Connection Verified",
-      Timestamp: timestamp,
-      Test_ID: Date.now(),
-    },
-    "Connection Test Verification",
-  );
-};
-
-export const sendTranscript = async (chatLog: string, voiceLog: string) => {
-  if (!chatLog && !voiceLog) return { success: false, message: "No content" };
-
-  const result = await sendEmailData(
-    {
-      chat_history: chatLog || "No chat.",
-      voice_transcript: voiceLog || "No voice.",
-    },
-    "New Client Transcript",
-  );
-
-  if (result.success) return { success: true, message: "Sent" };
-
-  const fullLog = `SENTIENT PARTNERS TRANSCRIPT\nDate: ${new Date().toLocaleString()}\n\n--- CHAT ---\n${chatLog}\n\n--- VOICE ---\n${voiceLog}`;
-  downloadAsFile(`transcript-${Date.now()}.txt`, fullLog);
-  return { success: true, message: "Saved locally" };
 };
 
 // --- Audio helpers (kept because your ChatInterface imports them) ---
