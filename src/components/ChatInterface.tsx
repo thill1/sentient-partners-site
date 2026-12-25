@@ -16,7 +16,6 @@ import { Message } from '../types';
 import {
   sendMessageToGemini,
   setAssistantUiHandler,
-  sendTranscript,
   dispatchToast,
 } from '../services/geminiService';
 import { BRAND, CHAT_WIDGET_CONTENT } from '../content/siteContent';
@@ -99,7 +98,6 @@ export const ChatInterface: React.FC<{ showLauncher?: boolean }> = ({ showLaunch
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<'choice' | 'chat' | 'voice'>('choice');
   const [isFullScreen, setIsFullScreen] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const dialog = useRef<HTMLDivElement>(null);
   const closeCurrent = useRef<() => void>(() => {});
 
@@ -515,44 +513,13 @@ export const ChatInterface: React.FC<{ showLauncher?: boolean }> = ({ showLaunch
     }
   }, []);
 
-  // --- Transcript helpers ---
-  const prepareTranscriptData = () => {
-    const pendingUser = interimInput.trim();
-    const pendingModel = currentOutputTransRef.current.trim();
-
-    const chatLog =
-      messages.length > 1
-        ? messages.map((m) => `[${m.role.toUpperCase()}]: ${m.text}`).join('\n')
-        : '';
-
-    let voiceLog = transcriptHistory
-      .map((t) => `[VOICE ${t.role.toUpperCase()}]: ${t.text}`)
-      .join('\n');
-    if (pendingUser) voiceLog += `\n[VOICE USER (Partial)]: ${pendingUser}`;
-    if (pendingModel) voiceLog += `\n[VOICE MODEL (Partial)]: ${pendingModel}`;
-
-    return { chatLog, voiceLog };
-  };
-
-  const handleClose = async () => {
-    if (isSaving) return;
-
-    const { chatLog, voiceLog } = prepareTranscriptData();
-    const hasChat = messages.length > 1;
-    const hasVoice = voiceLog.trim().length > 0;
-
-    if (hasChat || hasVoice) {
-      setIsSaving(true);
-      dispatchToast('Archiving session...', 'info');
-      sendTranscript(chatLog, voiceLog).catch(console.error);
-      setIsSaving(false);
-    }
-
+  // Closing only ends the session. The conversation reaches us only when the visitor sends it.
+  const handleClose = () => {
     stopLiveSession();
     setIsOpen(false);
   };
 
-  useEffect(() => { closeCurrent.current = () => { void handleClose(); }; });
+  useEffect(() => { closeCurrent.current = handleClose; });
   useEffect(() => {
     if (!isOpen) return;
     const previous = document.activeElement;
@@ -1117,13 +1084,13 @@ export const ChatInterface: React.FC<{ showLauncher?: boolean }> = ({ showLaunch
 
   return (
     <>
-      <div className="concierge-backdrop" onClick={() => void handleClose()} aria-hidden="true" />
+      <div className="concierge-backdrop" onClick={handleClose} aria-hidden="true" />
       <div ref={dialog} className={`concierge-panel${isFullScreen ? ' is-fullscreen' : ''}`} role="dialog" aria-modal="true" aria-labelledby="concierge-title">
         <header className="concierge-panel-header">
           <div><h2 id="concierge-title">Ask Sentient</h2><p>Sentient Partners · AI assistant</p></div>
           <div className="concierge-window-actions">
             <button type="button" onClick={() => setIsFullScreen(!isFullScreen)} aria-label={isFullScreen ? 'Restore conversation size' : 'Expand conversation'}>{isFullScreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}</button>
-            <button type="button" data-dialog-close onClick={() => void handleClose()} disabled={isSaving} aria-label="Close conversation">{isSaving ? <Loader2 size={18} /> : <X size={20} />}</button>
+            <button type="button" data-dialog-close onClick={handleClose} aria-label="Close conversation"><X size={20} /></button>
           </div>
         </header>
         {activeTab === 'choice' ? (
