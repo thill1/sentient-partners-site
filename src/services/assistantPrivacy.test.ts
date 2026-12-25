@@ -25,9 +25,9 @@ describe("closing the assistant", () => {
 describe("privacy page", () => {
   const page = read("../../public/privacy.html");
 
-  it("names both chat providers and says closing sends nothing", () => {
-    expect(page).toContain("Google's Gemini service");
-    expect(page).toContain("Groq as a backup");
+  it("describes services in general terms and says closing sends nothing", () => {
+    expect(page).toContain("sent to outside AI services");
+    expect(page).not.toMatch(/gemini|groq|google|formsubmit|resend|cal\.com|cloudflare|elevenlabs/i);
     expect(page).toContain("Closing the assistant does not send us your conversation.");
   });
 });
